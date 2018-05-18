@@ -1,5 +1,7 @@
 set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} "${CMAKE_SOURCE_DIR}/cmake/")
 
+cmake_minimum_required(VERSION 3.5.0...3.30.1)
+
 # HACK: An ugly hack to provide default compilation type.
 if(DEFINED CMAKE_BUILD_TYPE)
    set(CMAKE_BUILD_TYPE ${CMAKE_BUILD_TYPE} CACHE STRING "Choose the type of
@@ -11,19 +13,19 @@ options are: None(CMAKE_CXX_FLAGS or CMAKE_C_FLAGS used) Debug Release
 RelWithDebInfo MinSizeRel.")
 endif()
 
-if(APPLE)
-  set(CMAKE_OSX_DEPLOYMENT_TARGET "10.10" CACHE STRING "Minimum macOS deployment version")
-endif()
+# if(APPLE)
+#   set(CMAKE_OSX_DEPLOYMENT_TARGET "10.10" CACHE STRING "Minimum macOS deployment version")
+# endif()
 
 project(VELES C CXX)
-if(WIN32)
-  if(CMAKE_SIZEOF_VOID_P EQUAL 4)
-    message(FATAL_ERROR "Windows 32-bit is not supported due to performance problems in msgpack")
-  endif()
-  cmake_minimum_required(VERSION 3.10.0)
-else()
-  cmake_minimum_required(VERSION 3.1.0)
-endif()
+# if(WIN32)
+#   if(CMAKE_SIZEOF_VOID_P EQUAL 4)
+#     message(FATAL_ERROR "Windows 32-bit is not supported due to performance problems in msgpack")
+#   endif()
+#   cmake_minimum_required(VERSION 3.10.0)
+# else()
+#   cmake_minimum_required(VERSION 3.1.0)
+# endif()
 
 include("cmake/googletest.cmake")
 include("cmake/qt.cmake")
@@ -33,61 +35,61 @@ include("cmake/cppgen.cmake")
 include("cmake/server.cmake")
 include("cmake/openssl.cmake")
 
-# Compiler flags
-if(MINGW)
-  # MinGW is not supported because of C++14 problems (and many others).
-  message(FATAL_ERROR "MinGW is not supported, use MSVC on Windows")
-endif()
-set(CMAKE_CXX_STANDARD 14) # Use C++14
+# # Compiler flags
+# if(MINGW)
+#   # MinGW is not supported because of C++14 problems (and many others).
+#   message(FATAL_ERROR "MinGW is not supported, use MSVC on Windows")
+# endif()
+set(CMAKE_CXX_STANDARD 23) # Use C++23
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_INCLUDE_CURRENT_DIR ON)
 set(CMAKE_INSTALL_RPATH_USE_LINK_PATH ON)
 set(CMAKE_INSTALL_RPATH ".")
 if(${CMAKE_SYSTEM_NAME} STREQUAL "Linux")
-  set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wall")  # All warnings
-  set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -std=c++14")  # For clang-tidy
+  set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wall -Wno-class-memaccess")  # All warnings
+  set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -std=c++23")  # For clang-tidy
   set(ADDITIONAL_LINK_LIBRARIES "pthread")
 endif()
 
 # FreeBSD support
-if(${CMAKE_SYSTEM_NAME} STREQUAL "FreeBSD")
-  # Link BSD threading.
-  list(APPEND ADDITIONAL_LINK_LIBRARIES "thr")
-endif()
+# if(${CMAKE_SYSTEM_NAME} STREQUAL "FreeBSD")
+#   # Link BSD threading.
+#   list(APPEND ADDITIONAL_LINK_LIBRARIES "thr")
+# endif()
 
-if(MSVC)
-  # Uncomment this line to use instrumentation in Visual Studio.
-  # set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} /Profile")
+# if(MSVC)
+#   # Uncomment this line to use instrumentation in Visual Studio.
+#   # set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} /Profile")
 
-  # Set exception handling mode and linking mode.
-  set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} /EHsc ")
-  # Build with multiple processes.
-  # see: https://docs.microsoft.com/en-us/cpp/build/reference/mp-build-with-multiple-processes
-  set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} /MP ")
-endif()
-if(APPLE)
-  set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -std=c++14")  # For clang-tidy
-endif()
+#   # Set exception handling mode and linking mode.
+#   set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} /EHsc ")
+#   # Build with multiple processes.
+#   # see: https://docs.microsoft.com/en-us/cpp/build/reference/mp-build-with-multiple-processes
+#   set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} /MP ")
+# endif()
+# if(APPLE)
+#   set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -std=c++14")  # For clang-tidy
+# endif()
 
-if(WIN32)
-  set(WINDOWS_APPLICATION_OUT_DIRECTORY "Veles UI")
-  # Overwrite default Debug/Release/RelWithDebInfo/MinSizeRel application directory.
-  # We can't use CMAKE_RUNTIME_OUTPUT_DIRECTORY, because it appends config type to the path.
-  set(CMAKE_RUNTIME_OUTPUT_DIRECTORY_DEBUG ${WINDOWS_APPLICATION_OUT_DIRECTORY})
-  set(CMAKE_RUNTIME_OUTPUT_DIRECTORY_RELEASE ${WINDOWS_APPLICATION_OUT_DIRECTORY})
-  set(CMAKE_RUNTIME_OUTPUT_DIRECTORY_RELWITHDEBINFO ${WINDOWS_APPLICATION_OUT_DIRECTORY})
-  set(CMAKE_RUNTIME_OUTPUT_DIRECTORY_MINSIZEREL ${WINDOWS_APPLICATION_OUT_DIRECTORY})
+# if(WIN32)
+#   set(WINDOWS_APPLICATION_OUT_DIRECTORY "Veles UI")
+#   # Overwrite default Debug/Release/RelWithDebInfo/MinSizeRel application directory.
+#   # We can't use CMAKE_RUNTIME_OUTPUT_DIRECTORY, because it appends config type to the path.
+#   set(CMAKE_RUNTIME_OUTPUT_DIRECTORY_DEBUG ${WINDOWS_APPLICATION_OUT_DIRECTORY})
+#   set(CMAKE_RUNTIME_OUTPUT_DIRECTORY_RELEASE ${WINDOWS_APPLICATION_OUT_DIRECTORY})
+#   set(CMAKE_RUNTIME_OUTPUT_DIRECTORY_RELWITHDEBINFO ${WINDOWS_APPLICATION_OUT_DIRECTORY})
+#   set(CMAKE_RUNTIME_OUTPUT_DIRECTORY_MINSIZEREL ${WINDOWS_APPLICATION_OUT_DIRECTORY})
 
-  set(CMAKE_LIBRARY_OUTPUT_DIRECTORY_DEBUG ${WINDOWS_APPLICATION_OUT_DIRECTORY})
-  set(CMAKE_LIBRARY_OUTPUT_DIRECTORY_RELEASE ${WINDOWS_APPLICATION_OUT_DIRECTORY})
-  set(CMAKE_LIBRARY_OUTPUT_DIRECTORY_RELWITHDEBINFO ${WINDOWS_APPLICATION_OUT_DIRECTORY})
-  set(CMAKE_LIBRARY_OUTPUT_DIRECTORY_MINSIZEREL ${WINDOWS_APPLICATION_OUT_DIRECTORY})
+#   set(CMAKE_LIBRARY_OUTPUT_DIRECTORY_DEBUG ${WINDOWS_APPLICATION_OUT_DIRECTORY})
+#   set(CMAKE_LIBRARY_OUTPUT_DIRECTORY_RELEASE ${WINDOWS_APPLICATION_OUT_DIRECTORY})
+#   set(CMAKE_LIBRARY_OUTPUT_DIRECTORY_RELWITHDEBINFO ${WINDOWS_APPLICATION_OUT_DIRECTORY})
+#   set(CMAKE_LIBRARY_OUTPUT_DIRECTORY_MINSIZEREL ${WINDOWS_APPLICATION_OUT_DIRECTORY})
 
-  set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY_DEBUG ${WINDOWS_APPLICATION_OUT_DIRECTORY})
-  set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY_RELEASE ${WINDOWS_APPLICATION_OUT_DIRECTORY})
-  set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY_RELWITHDEBINFO ${WINDOWS_APPLICATION_OUT_DIRECTORY})
-  set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY_MINSIZEREL ${WINDOWS_APPLICATION_OUT_DIRECTORY})
-endif()
+#   set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY_DEBUG ${WINDOWS_APPLICATION_OUT_DIRECTORY})
+#   set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY_RELEASE ${WINDOWS_APPLICATION_OUT_DIRECTORY})
+#   set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY_RELWITHDEBINFO ${WINDOWS_APPLICATION_OUT_DIRECTORY})
+#   set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY_MINSIZEREL ${WINDOWS_APPLICATION_OUT_DIRECTORY})
+# endif()
 
 # Sources
 set(INCLUDE_DIR ${CMAKE_SOURCE_DIR}/include)
@@ -98,6 +100,7 @@ include_directories(${INCLUDE_DIR})
 
 qt5_add_resources(VISUALIZATION_SHADERS ${SRC_DIR}/visualization/shaders/shaders.qrc)
 
+cmake_policy(SET CMP0071 NEW)
 set(MSGPACK_CPP_FWD_HEADER "${CMAKE_CURRENT_BINARY_DIR}/fwd_models.h")
 set(MSGPACK_CPP_HEADER "${CMAKE_CURRENT_BINARY_DIR}/models.h")
 set(MSGPACK_CPP_SOURCE "${CMAKE_CURRENT_BINARY_DIR}/models.cc")
@@ -154,21 +157,21 @@ qt5_wrap_ui(FORMS
     ${SRC_DIR}/visualization/samplingmethoddialog.ui
 )
 
-if(WIN32)
-  set(ICONS ${CMAKE_SOURCE_DIR}/resources/icons/veles.rc)
-endif()
+# if(WIN32)
+#   set(ICONS ${CMAKE_SOURCE_DIR}/resources/icons/veles.rc)
+# endif()
 
-if(APPLE)
-  set(ICONS ${CMAKE_SOURCE_DIR}/resources/icons/veles.icns)
-  set(MACOSX_BUNDLE_ICON_FILE veles.icns)
-  set_source_files_properties(${ICONS} PROPERTIES
-      MACOSX_PACKAGE_LOCATION Resources)
-endif()
+# if(APPLE)
+#   set(ICONS ${CMAKE_SOURCE_DIR}/resources/icons/veles.icns)
+#   set(MACOSX_BUNDLE_ICON_FILE veles.icns)
+#   set_source_files_properties(${ICONS} PROPERTIES
+#       MACOSX_PACKAGE_LOCATION Resources)
+# endif()
 
-if(WIN32 AND NOT "${CMAKE_BUILD_TYPE}" STREQUAL "Debug")
-  # Don't create console window on non-debug builds.
-  set(GUI_TYPE WIN32)
-endif()
+# if(WIN32 AND NOT "${CMAKE_BUILD_TYPE}" STREQUAL "Debug")
+#   # Don't create console window on non-debug builds.
+#   set(GUI_TYPE WIN32)
+# endif()
 
 add_library(veles_base
     ${INCLUDE_DIR}/client/dbif.h
@@ -381,11 +384,12 @@ if(GTEST_FOUND AND GMOCK_FOUND)
   )
 
   target_link_libraries(run_test veles_base ${GTEST_LIBRARIES} ${GMOCK_LIBRARIES})
-
-  add_custom_command(TARGET run_test
+    
+  #cmake_policy(SET CMP0075 )
+  add_custom_command(TARGET run_test POST_BUILD
       COMMENT "Running tests"
       COMMAND $<TARGET_FILE:run_test> "--gtest_output=xml:results.xml"
-      DEPENDS $<TARGET_FILE:run_test>
+      #DEPENDS $<TARGET_FILE:run_test>
   )
 else()
   message("gtest and/or gmock not found - tests won't be built")
@@ -542,70 +546,70 @@ if(CMAKE_HOST_UNIX AND NOT CMAKE_HOST_APPLE)
 endif()
 
 # Windows
-if(WIN32)
-  set_target_properties(main_exe PROPERTIES WIN32 TRUE)
-  # Run winddeployqt if it can be found
-  find_program(WINDEPLOYQT_EXECUTABLE NAMES windeployqt HINTS ${QTDIR} ENV QT PATH_SUFFIXES bin)
-  add_custom_command(
-      TARGET main_exe POST_BUILD
-      COMMENT "Ensuring Qt dependencies"
-      COMMAND ${WINDEPLOYQT_EXECUTABLE} ${WINDEPLOYQT_ARGS} $<TARGET_FILE:main_exe>
-      DEPENDS $<TARGET_FILE:main_exe>
-  )
-  # Copy winddeployqt output to the directory with the main UI binary.
-  install(DIRECTORY ${WIN_DEPLOY_DIR} DESTINATION ${WINDOWS_APPLICATION_OUT_DIRECTORY} COMPONENT "application")
-  add_custom_command(
-      TARGET main_exe POST_BUILD
-      COMMAND ${CMAKE_COMMAND} -E copy_directory "${WIN_DEPLOY_DIR}" "${WINDOWS_APPLICATION_OUT_DIRECTORY}"
-      DEPENDS $<TARGET_FILE:main_exe>
-  )
+# if(WIN32)
+#   set_target_properties(main_exe PROPERTIES WIN32 TRUE)
+#   # Run winddeployqt if it can be found
+#   find_program(WINDEPLOYQT_EXECUTABLE NAMES windeployqt HINTS ${QTDIR} ENV QT PATH_SUFFIXES bin)
+#   add_custom_command(
+#       TARGET main_exe POST_BUILD
+#       COMMENT "Ensuring Qt dependencies"
+#       COMMAND ${WINDEPLOYQT_EXECUTABLE} ${WINDEPLOYQT_ARGS} $<TARGET_FILE:main_exe>
+#       DEPENDS $<TARGET_FILE:main_exe>
+#   )
+#   # Copy winddeployqt output to the directory with the main UI binary.
+#   install(DIRECTORY ${WIN_DEPLOY_DIR} DESTINATION ${WINDOWS_APPLICATION_OUT_DIRECTORY} COMPONENT "application")
+#   add_custom_command(
+#       TARGET main_exe POST_BUILD
+#       COMMAND ${CMAKE_COMMAND} -E copy_directory "${WIN_DEPLOY_DIR}" "${WINDOWS_APPLICATION_OUT_DIRECTORY}"
+#       DEPENDS $<TARGET_FILE:main_exe>
+#   )
 
-  install(TARGETS main_exe RUNTIME DESTINATION ${WINDOWS_APPLICATION_OUT_DIRECTORY} COMPONENT "application")
-  set(CPACK_NSIS_EXTRA_INSTALL_COMMANDS "ExecWait '\\\"$INSTDIR\\\\${WINDOWS_APPLICATION_OUT_DIRECTORY}\\\\${VCREDIST_BINARY}\\\" /install /passive'")
-  install(FILES "${OPENSSL_DLL_DIR}/libeay32.dll" "${OPENSSL_DLL_DIR}/ssleay32.dll" DESTINATION ${WINDOWS_APPLICATION_OUT_DIRECTORY} COMPONENT "application")
-  add_custom_command(
-      TARGET main_exe POST_BUILD
-      COMMAND ${CMAKE_COMMAND} -E copy_if_different
-          "${OPENSSL_DLL_DIR}/libeay32.dll"
-          "${OPENSSL_DLL_DIR}/ssleay32.dll"
-          ${WINDOWS_APPLICATION_OUT_DIRECTORY}
-      COMMENT "Copying OpenSSL DLLs"
-  )
-  set(CPACK_NSIS_EXECUTABLES_DIRECTORY ${WINDOWS_APPLICATION_OUT_DIRECTORY})
-  set(CPACK_NSIS_MUI_FINISHPAGE_RUN "veles")
-  set(CPACK_NSIS_INSTALLED_ICON_NAME "${WINDOWS_APPLICATION_OUT_DIRECTORY}/veles.exe")
-  set(CPACK_NSIS_DISPLAY_NAME "Veles")
-  set(CPACK_PACKAGE_INSTALL_REGISTRY_KEY "Codisec")
-  set(CPACK_PACKAGE_INSTALL_DIRECTORY "Veles")
-  set(CPACK_NSIS_ENABLE_UNINSTALL_BEFORE_INSTALL ON)
-  set(CPACK_NSIS_URL_INFO_ABOUT "https://veles.io")
-  set(CPACK_NSIS_CONTACT "contact@veles.io")
-  set(CPACK_RESOURCE_FILE_LICENSE "${PROJECT_SOURCE_DIR}/resources/install/license.txt")
-  set(CPACK_PACKAGE_EXECUTABLES "veles" "VELES")
-  set(CPACK_CREATE_DESKTOP_LINKS "veles")
-  set(CPACK_NSIS_MODIFY_PATH ON)
-endif()
+#   install(TARGETS main_exe RUNTIME DESTINATION ${WINDOWS_APPLICATION_OUT_DIRECTORY} COMPONENT "application")
+#   set(CPACK_NSIS_EXTRA_INSTALL_COMMANDS "ExecWait '\\\"$INSTDIR\\\\${WINDOWS_APPLICATION_OUT_DIRECTORY}\\\\${VCREDIST_BINARY}\\\" /install /passive'")
+#   install(FILES "${OPENSSL_DLL_DIR}/libeay32.dll" "${OPENSSL_DLL_DIR}/ssleay32.dll" DESTINATION ${WINDOWS_APPLICATION_OUT_DIRECTORY} COMPONENT "application")
+#   add_custom_command(
+#       TARGET main_exe POST_BUILD
+#       COMMAND ${CMAKE_COMMAND} -E copy_if_different
+#           "${OPENSSL_DLL_DIR}/libeay32.dll"
+#           "${OPENSSL_DLL_DIR}/ssleay32.dll"
+#           ${WINDOWS_APPLICATION_OUT_DIRECTORY}
+#       COMMENT "Copying OpenSSL DLLs"
+#   )
+#   set(CPACK_NSIS_EXECUTABLES_DIRECTORY ${WINDOWS_APPLICATION_OUT_DIRECTORY})
+#   set(CPACK_NSIS_MUI_FINISHPAGE_RUN "veles")
+#   set(CPACK_NSIS_INSTALLED_ICON_NAME "${WINDOWS_APPLICATION_OUT_DIRECTORY}/veles.exe")
+#   set(CPACK_NSIS_DISPLAY_NAME "Veles")
+#   set(CPACK_PACKAGE_INSTALL_REGISTRY_KEY "Codisec")
+#   set(CPACK_PACKAGE_INSTALL_DIRECTORY "Veles")
+#   set(CPACK_NSIS_ENABLE_UNINSTALL_BEFORE_INSTALL ON)
+#   set(CPACK_NSIS_URL_INFO_ABOUT "https://veles.io")
+#   set(CPACK_NSIS_CONTACT "contact@veles.io")
+#   set(CPACK_RESOURCE_FILE_LICENSE "${PROJECT_SOURCE_DIR}/resources/install/license.txt")
+#   set(CPACK_PACKAGE_EXECUTABLES "veles" "VELES")
+#   set(CPACK_CREATE_DESKTOP_LINKS "veles")
+#   set(CPACK_NSIS_MODIFY_PATH ON)
+# endif()
 
 # Apple
-if(APPLE)
-  set(CPACK_INSTALL_PREFIX "/Applications")
-  set(CMAKE_MACOSX_RPATH on)
-  # Finding MacDeployQt
-  find_program(MACDEPLOYQT_EXECUTABLE
-      macdeployqt
-      ENV QT
-      PATH_SUFFIXES "5.7/clang_64/bin"
-  )
-  add_custom_command(TARGET main_exe POST_BUILD
-      COMMENT "Ensuring Qt dependencies"
-      COMMAND ${MACDEPLOYQT_EXECUTABLE} ARGS ${CMAKE_CURRENT_BINARY_DIR}/\${CONFIGURATION}/$<TARGET_PROPERTY:main_exe,OUTPUT_NAME>.app ${MACDEPLOYQT_ARGS}
-      DEPENDS $<TARGET_FILE:main_exe>
-  )
-  set_target_properties(main_exe PROPERTIES MACOSX_BUNDLE TRUE)
-  set_target_properties(main_exe PROPERTIES MACOSX_BUNDLE_INFO_PLIST ${CMAKE_SOURCE_DIR}/resources/MacOSXBundleInfo.plist.in)
-  install(TARGETS main_exe BUNDLE DESTINATION "./" COMPONENT "application")
-  set(CPACK_PACKAGE_EXECUTABLES "veles.app" "VELES")
-endif()
+# if(APPLE)
+#   set(CPACK_INSTALL_PREFIX "/Applications")
+#   set(CMAKE_MACOSX_RPATH on)
+#   # Finding MacDeployQt
+#   find_program(MACDEPLOYQT_EXECUTABLE
+#       macdeployqt
+#       ENV QT
+#       PATH_SUFFIXES "5.7/clang_64/bin"
+#   )
+#   add_custom_command(TARGET main_exe POST_BUILD
+#       COMMENT "Ensuring Qt dependencies"
+#       COMMAND ${MACDEPLOYQT_EXECUTABLE} ARGS ${CMAKE_CURRENT_BINARY_DIR}/\${CONFIGURATION}/$<TARGET_PROPERTY:main_exe,OUTPUT_NAME>.app ${MACDEPLOYQT_ARGS}
+#       DEPENDS $<TARGET_FILE:main_exe>
+#   )
+#   set_target_properties(main_exe PROPERTIES MACOSX_BUNDLE TRUE)
+#   set_target_properties(main_exe PROPERTIES MACOSX_BUNDLE_INFO_PLIST ${CMAKE_SOURCE_DIR}/resources/MacOSXBundleInfo.plist.in)
+#   install(TARGETS main_exe BUNDLE DESTINATION "./" COMPONENT "application")
+#   set(CPACK_PACKAGE_EXECUTABLES "veles.app" "VELES")
+# endif()
 
 set(CPACK_COMPONENT_APPLICATION_DISPLAY_NAME "Veles UI application")
 set(CPACK_COMPONENT_SERVER_DISPLAY_NAME "Veles server")

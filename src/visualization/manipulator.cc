@@ -296,7 +296,7 @@ bool FreeManipulator::wheelEvent(QObject* /*watched*/, QWheelEvent* event) {
 /*****************************************************************************/
 
 SpinManipulator::SpinManipulator(QObject* parent) : Manipulator(parent) {
-  distance_ = 5.f;
+  distance_ = 3.f;
   angle_ = 0.f;
   factor_ = 1.f;
   time_ = 2.f;

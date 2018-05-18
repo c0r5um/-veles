@@ -156,7 +156,7 @@ class SpinManipulator : public Manipulator {
   float time_;
   QQuaternion base_rotation_;
 
-  const float angular_speed_ = 30.f;  // deg/s
+  const float angular_speed_ = 15.f;  // deg/s
 };
 
 }  // namespace visualization

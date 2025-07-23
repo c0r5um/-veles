@@ -26,8 +26,7 @@ EXT_BIGINT = 2
 
 class MsgpackWrapper(object):
     def __init__(self):
-        self.unpacker = msgpack.Unpacker(
-            encoding='utf-8', ext_hook=MsgpackWrapper.load_obj)
+        self.unpacker = msgpack.Unpacker(ext_hook=MsgpackWrapper.load_obj)
         self.packer = msgpack.Packer(use_bin_type=True, default=MsgpackWrapper.pack_obj)
 
     @classmethod

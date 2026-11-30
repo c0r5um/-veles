@@ -40,14 +40,15 @@ include("cmake/openssl.cmake")
 #   # MinGW is not supported because of C++14 problems (and many others).
 #   message(FATAL_ERROR "MinGW is not supported, use MSVC on Windows")
 # endif()
-set(CMAKE_CXX_STANDARD 23) # Use C++23
+
+set(CMAKE_CXX_STANDARD 20) # Use C++23
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_INCLUDE_CURRENT_DIR ON)
 set(CMAKE_INSTALL_RPATH_USE_LINK_PATH ON)
 set(CMAKE_INSTALL_RPATH ".")
 if(${CMAKE_SYSTEM_NAME} STREQUAL "Linux")
   set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wall -Wno-class-memaccess")  # All warnings
-  set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -std=c++23")  # For clang-tidy
+  set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -std=c++20")  # For clang-tidy
   set(ADDITIONAL_LINK_LIBRARIES "pthread")
 endif()
 

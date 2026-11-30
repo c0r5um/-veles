@@ -29,13 +29,15 @@
 #include "visualization/digram.h"
 #include "visualization/trigram.h"
 
-int main(int argc, char* argv[]) {
+auto main(int argc, char* argv[]) -> int {
   Q_INIT_RESOURCE(veles);
 
   QSurfaceFormat format;
   format.setDepthBufferSize(24);
   format.setVersion(3, 3);
+  // format.setVersion(3, 2); // reduced to version 3.2
   format.setProfile(QSurfaceFormat::CoreProfile);
+  format.setOption(QSurfaceFormat::DebugContext);
   QSurfaceFormat::setDefaultFormat(format);
 
   QApplication::setAttribute(Qt::AA_ShareOpenGLContexts);
@@ -65,6 +67,7 @@ int main(int argc, char* argv[]) {
       "AdditionalResampleDataPtr");
   qRegisterMetaType<veles::client::NetworkClient::ConnectionStatus>(
       "veles::client::NetworkClient::ConnectionStatus");
+
 
   QCommandLineParser parser;
   parser.addHelpOption();

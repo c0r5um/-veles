@@ -372,6 +372,8 @@ void VisualizationMinimap::initTextures() {
                                      point_size_);
   }
 
+  // texture_->setData(QOpenGLTexture::Red, QOpenGLTexture::Float32,
+  //                   const_cast<const void*>(reinterpret_cast<void*>(bigtab)));
   texture_->setData(QOpenGLTexture::Red, QOpenGLTexture::Float32,
                     reinterpret_cast<void*>(bigtab));
   texture_->generateMipMaps();

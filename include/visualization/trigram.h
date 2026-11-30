@@ -22,6 +22,7 @@
 #include <QAction>
 #include <QBasicTimer>
 #include <QCheckBox>
+#include <QElapsedTimer>
 #include <QOpenGLBuffer>
 #include <QOpenGLFunctions_3_2_Core>
 #include <QOpenGLShaderProgram>
@@ -30,7 +31,7 @@
 #include <QOpenGLWidget>
 #include <QPushButton>
 #include <QSlider>
-#include <QTime>
+// #include <QTime>
 #include <QToolBar>
 
 #include "util/settings/shortcuts.h"
@@ -210,7 +211,8 @@ class TrigramWidget : public VisualizationWidget {
   SpinManipulator* spin_manipulator_;
   TrackballManipulator* trackball_manipulator_;
   FreeManipulator* free_manipulator_;
-  QTime time_;
+  QElapsedTimer time_;
+  //QTime time_;
 
   QOpenGLShaderProgram label_program_;
   QOpenGLVertexArrayObject label_vao_;

@@ -15,6 +15,8 @@
  *
  */
 #include "visualization/digram.h"
+#include "ui/logwidget.h"
+
 
 namespace veles {
 namespace visualization {
@@ -26,6 +28,7 @@ DigramWidget::~DigramWidget() {
     return;
   }
   makeCurrent();
+
   delete texture_;
   square_vertex_.destroy();
   doneCurrent();
@@ -99,6 +102,7 @@ void DigramWidget::initTextures() {
           static_cast<float>(bigtab[index + 1]) / getDataSize() / getDataSize();
     }
   }
+
   texture_->setData(QOpenGLTexture::RG, QOpenGLTexture::Float32,
                     reinterpret_cast<void*>(ftab));
   texture_->generateMipMaps();
